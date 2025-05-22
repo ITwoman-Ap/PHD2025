@@ -1,0 +1,43 @@
+name: 'Get IAM Token'
+description: 'Generates an IAM token using Yandex CLI'
+inputs:
+  authorized_key:
+    required: true
+    description: 'Base64 encoded authorized key'
+  cloud_id:
+    required: false
+  folder_name:
+    required: false
+
+runs:
+  using: "composite"
+  steps:
+    - name: Install Yandex Cloud CLI
+      run: |
+        curl -sL https://storage.yandexcloud.net/yandexcloud-yc/install.sh | bash
+        echo "$HOME/yandex-cloud/bin" >> $GITHUB_PATH
+      shell: bash
+
+    - name: Configure Yandex Cloud CLI with authorized key
+      run: |
+        echo "${{ inputs.authorized_key }}" | base64 -d > sa-key.json
+        chmod 600 sa-key.json
+        yc config set service-account-key sa-key.json
+      shell: bash
+
+    - name: Get IAM Token
+      run: |
+        iam_token=$(yc iam create-token)
+        if [ -z "$iam_token" ]; then
+          echo "Error: Failed to retrieve IAM token."
+          exit 1
+        fi
+        echo "::add-mask::$iam_token"
+        echo "TF_VAR_iam_token=$iam_token" >> $GITHUB_ENV
+      shell: bash
+
+    - name: Get CloudRegistry ID
+      if: ${{ inputs.folder_name && inputs.cloud_id }}
+      run: |
+        echo "REGISTRY_ID=$(yc container registry list --cloud-id ${{ inputs.cloud_id }} --folder-name ${{ inputs.folder_name }} --format json --jq '.[0].id')" >> $GITHUB_ENV
+      shell: bash

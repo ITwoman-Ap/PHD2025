@@ -1,0 +1,51 @@
+name: Terraform Validate and Tests
+
+on:
+  push:
+    branches: [ master ]
+    paths:
+      - 'terraform/**'
+      - 'services/**'
+  pull_request:
+    branches: [ master ]
+    paths:
+      - 'terraform/**'
+      - 'services/**'
+
+jobs:
+  terraform-validate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v3
+
+      - name: Setup Terraform
+        uses: hashicorp/setup-terraform@v2
+
+      - name: Run Terraform validation
+        run: |
+          ./bin/git_pre-push_terraform_validate.sh
+
+  cloud-functions-test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v3
+
+      - name: Install system dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y graphviz libgraphviz-dev pkg-config python3-dev
+
+      - name: Set up Python
+        uses: actions/setup-python@v4
+        with:
+          python-version: '3.13'
+
+      - name: Install dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install pyyaml pytest
+          pip install -r services/cloud-functions/soc-agent/requirements.txt
+
+      - name: Run tests
+        run: |
+          ./bin/git_pre-push_cloud_functions_tests.sh

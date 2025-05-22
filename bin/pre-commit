@@ -1,0 +1,4 @@
+#!/bin/bash
+
+# clean .env file
+./bin/git_pre-commit_clean-env.sh

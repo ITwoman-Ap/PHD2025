@@ -1,0 +1,4 @@
+#!/bin/bash
+
+./bin/git_pre-push_terraform_validate.sh
+./bin/git_pre-push_cloud_functions_tests.sh

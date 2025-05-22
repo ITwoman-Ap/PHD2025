@@ -1,0 +1,32 @@
+[project]
+name = "agent1"
+version = "0.1.0"
+description = "Add your description here"
+readme = "README.md"
+requires-python = ">=3.12"
+dependencies = [
+    "cryptography>=44.0.2",
+    "ipython>=9.1.0",
+    "langchain-core>=0.3.51",
+    "langchain-openai>=0.3.12",
+    "langchain-ydb>=0.0.2",
+    "langgraph>=0.3.30",
+    "loguru>=0.7.3",
+    "pyaml>=25.1.0",
+    "pygraphviz>=1.14",
+    "pyjwt>=2.10.1",
+    "pynacl>=1.5.0",
+    "pytest>=8.3.5",
+    "python-dotenv>=1.1.0",
+    "requests>=2.32.3",
+    "ydb[yc]>=3.21.0",
+]
+
+[dependency-groups]
+dev = [
+    "aiogram>=3.20.0",
+    "langchain-community>=0.3.21",
+    "langchain-openai>=0.3.12",
+    "langgraph>=0.3.30",
+    "langgraph-supervisor>=0.0.16",
+]

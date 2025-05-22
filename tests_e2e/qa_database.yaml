@@ -1,0 +1,89 @@
+- id: 1
+  question: "Please analyze the IP 192.168.1.1"
+  answer: |
+    'The analysis of the IP address 192.168.1.1 has revealed the following details:\n\n- **IP Address:** 192.168.1.1\n- **FQDN:** host.domain.ru\n- **Reputation:** suspicious\n- **Country:** Unknown\n- **ASN:** AS12345\n- **Known Threats:** malware distribution, scanning\n- **Last Seen:** 2025-05-10'
+  api_config:
+    api_type: "agents"
+    path: "/v1/agent/enrich/"
+  method: "POST"
+
+- id: 2
+  question: |
+    Пожалуйста, дай мне рекомендации для алерта:
+      {
+        "alert_type": "Suspicious Cloud Activity",
+        "source": "AWS GuardDuty",
+        "severity": "Medium",
+        "timestamp": "2025-05-18T03:27:18Z",
+        "affected_user": "finance-data-bot",
+        "region": "us-east-1",
+        "activity": {
+            "api_calls": ["ListBuckets", "GetObject"],
+            "ip_address": "91.210.45.90",
+            "location": "Serbia",
+            "user_agent": "aws-cli/2.12.0"
+        },
+        "description": "Finance-related bot account accessed S3 objects from an unusual country and during off-hours.",
+        "recommendation": ""
+      }
+    }
+  api_config:
+    api_type: "agents"
+    path: "/v1/agent/soar/"
+  method: POST
+  answer: |
+    '### Рекомендация по обработке подозрительной активности в облаке\n\n**Оценка уровня угрозы:** Средний\n\n**Немедленные действия:**\n1. Приостановить доступ учётной записи finance-data-bot к сервисам AWS.\n2. Проверить целостность и актуальность данных, к которым был получен доступ.\n3. Проверить наличие аномалий в поведении учётной записи finance-data-bot за последние дни.\n\n**Шаги по расследованию:**\n1. Проанализировать журналы доступа и действий учётной записи finance-data-bot.\n2. Определить, были ли какие-либо изменения в разрешениях или политике IAM для этой учётной записи.\n3. Проверить IP-адрес 91.210.45.90 на предмет связи с известными угрозами или подозрительной активностью.\n4. Оценить, были ли какие-либо данные загружены или изменены во время подозрительной активности.\n5. Проверить, были ли какие-либо другие учётные записи или ресурсы затронуты этой активностью.\n\n**Меры по смягчению последствий:**\n1. Ограничить доступ учётной записи finance-data-bot только к необходимым ресурсам и сервисам.\n2. Внедрить многофакторную аутентификацию для учётной записи finance-data-bot и других критически важных учётных записей.\n3. Настроить оповещения о подозрительной активности для учётной записи finance-data-bot и других учётных записей.\n4. Провести аудит разрешений и политик IAM для всех учётных записей, имеющих доступ к конфиденциальным данным.\n\n**Долгосрочные улучшения безопасности:**\n1. Разработать и внедрить политику безопасности для управления доступом к конфиденциальным данным в облаке.\n2. Регулярно проводить аудит и мониторинг активности учётных записей, имеющих доступ к конфиденциальным данным.\n3. Обучать сотрудников и пользователей по вопросам безопасности и распознавания подозрительной активности.'
+
+- id: 3
+  question: "What can you tell me about the domain example.com?"
+  answer: |
+    'The domain example.com has been analyzed and the following information has been gathered:\n\n- Reputation: Malicious\n- Registrar: Example Registrar\n- Creation Date: 2024-01-15\n- Known Threats: Phishing, Malware\n- Related IPs: 192.168.1.1'
+  api_config:
+    api_type: "agents"
+    path: "/v1/agent/enrich/"
+  method: "POST"
+
+- id: 4
+  question: "Can you analyze the hash 44d88612fea8a8f36de82e1278abb02f"
+  answer: |
+    "The analysis of the hash '44d88612fea8a8f36de82e1278abb02f' indicates the following:\n\n- Type: SHA-256\n- Verdict: Malicious\n- Confidence: High\n- First seen: 2024-03-20\n- Last seen: 2025-05-11\n- Malware family: Ransomware\n- Detection rate: 38/64"
+  api_config:
+    api_type: "agents"
+    path: "/v1/agent/enrich/"
+  method: "POST"
+
+- id: 8
+  question: "С адреса 192.168.1.1 была выполнена атака. Проведи расследование и создай таймлайн атаки."
+  answer: |
+    'Результаты расследования атаки с IP 192.168.1.1:\n\n## Таймлайн атаки\n\n1. **2025-05-10** - Первое обнаружение подозрительной активности с IP 192.168.1.1\n2. **2025-05-10** - Зафиксированы попытки сканирования сети\n3. **2025-05-10** - Обнаружена активность, связанная с распространением вредоносного ПО\n\n## Детали расследования\n\n### Информация об источнике атаки\n- **IP-адрес:** 192.168.1.1\n- **FQDN:** host.domain.ru\n- **Репутация:** подозрительный\n- **Страна:** Неизвестно\n- **ASN:** AS12345\n- **Известные угрозы:** распространение вредоносного ПО, сканирование\n\n### Рекомендации по реагированию\n1. Заблокировать IP-адрес 192.168.1.1 на периметре сети\n2. Проверить системы на наличие индикаторов компрометации\n3. Усилить мониторинг сетевой активности\n4. Обновить сигнатуры систем обнаружения вторжений'
+  api_config:
+    api_type: "agents"
+    path: "/v1/agent/csirt/"
+  method: "POST"
+
+- id: 6
+  question: "domain=example.com"
+  answer: |
+    '{"domain": "example.com", "reputation": "malicious", "registrar": "Example Registrar", "creation_date": "2024-01-15", "known_threats": ["phishing", "malware"], "related_ips": ["192.168.1.1"]}'
+  api_config:
+    api_type: "tools"
+    path: "/v1/cti/fqdn-analyse"
+  method: "GET"
+
+- id: 7
+  question: "hash=44d88612fea8a8f36de82e1278abb02f"
+  answer: |
+    '{"hash": "44d88612fea8a8f36de82e1278abb02f", "type": "SHA-256", "verdict": "malicious", "confidence": "high", "first_seen": "2024-03-20", "last_seen": "2025-05-11", "malware_family": "Ransomware", "detection_rate": "38/64"}'
+  api_config:
+    api_type: "tools"
+    path: "/v1/cti/hash-analyse"
+  method: "GET"
+
+- id: 8
+  question: "ip=192.168.1.1"
+  answer: |
+    '{"ip": "192.168.1.1", "fqdn": "host.domain.ru", "reputation": "suspicious", "country": "Unknown", "asn": "AS12345", "known_threats": ["malware distribution", "scanning"], "last_seen": "2025-05-10"}'
+  api_config:
+    api_type: "tools"
+    path: "/v1/cti/ip-analyse"
+  method: "GET"

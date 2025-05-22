@@ -1,0 +1,184 @@
+- alert_type: "Suspicious Cloud Activity"
+  source: "Yandex Cloud Audit Trails"
+  severity: "Medium"
+  timestamp: "2025-05-17T01:20:00Z"
+  affected_user: "iam.devops.01"
+  region: "ru-central1"
+  activity:
+    api_calls: ["yandex.cloud.secrets.v1.SecretService.List", "yandex.cloud.secrets.v1.SecretService.Access"]
+    ip_address: "193.122.133.11"
+    location: "Russia"
+    user_agent: "yc-cli/0.120.0"
+  anomaly:
+    geo_deviation: true
+    outside_business_hours: false
+    first_time_country: true
+  description: "Access attempts to secrets from a country not previously associated with this IAM user."
+  recommendation: "Audit accessed secrets and review IAM roles for this identity."
+
+- alert_type: "Suspicious Cloud Activity"
+  source: "Yandex Cloud Audit Trails"
+  severity: "High"
+  timestamp: "2025-05-17T02:55:31Z"
+  affected_user: "admin.temp"
+  region: "ru-central1"
+  activity:
+    api_calls: ["yandex.cloud.iam.v1.UserService.Create", "yandex.cloud.iam.v1.UserService.SetPolicy"]
+    ip_address: "185.202.0.32"
+    location: "Ukraine"
+    user_agent: "CustomClient/1.0"
+  anomaly:
+    geo_deviation: true
+    outside_business_hours: true
+    first_time_country: true
+  description: "New IAM user creation and admin policy assignment from unusual geo-location."
+  recommendation: "Revoke session tokens and investigate IAM changes for potential compromise."
+
+- alert_type: "Suspicious Cloud Activity"
+  source: "Yandex Cloud Audit Trails"
+  severity: "Medium"
+  timestamp: "2025-05-16T19:44:12Z"
+  affected_user: "readonly.service"
+  region: "ru-central1"
+  activity:
+    api_calls: ["yandex.cloud.compute.v1.InstanceService.List", "yandex.cloud.kms.v1.SymmetricKeyService.List"]
+    ip_address: "102.165.32.45"
+    location: "South Africa"
+    user_agent: "yc-cli/0.119.1"
+  anomaly:
+    geo_deviation: true
+    outside_business_hours: true
+    first_time_country: true
+  description: "Attempt to list instances and KMS keys from unrecognized location."
+  recommendation: "Review permissions and restrict service account access as necessary."
+
+- alert_type: "Suspicious Cloud Activity"
+  source: "Yandex Cloud Audit Trails"
+  severity: "Low"
+  timestamp: "2025-05-15T08:12:54Z"
+  affected_user: "analytics-bot"
+  region: "ru-central1"
+  activity:
+    api_calls: ["yandex.cloud.mdb.clickhouse.v1.ClusterService.Query", "yandex.cloud.mdb.clickhouse.v1.ClusterService.List"]
+    ip_address: "35.188.112.10"
+    location: "Russia"
+    user_agent: "yc-sdk/1.5.2"
+  anomaly:
+    geo_deviation: false
+    outside_business_hours: false
+    first_time_country: false
+  description: "Expected analytics job with high volume of ClickHouse queries."
+  recommendation: "Mark as benign if confirmed by analytics or engineering team."
+
+- alert_type: "Suspicious Cloud Activity"
+  source: "Yandex Cloud Audit Trails"
+  severity: "High"
+  timestamp: "2025-05-14T05:22:00Z"
+  affected_user: "iam.hr.user"
+  region: "ru-central1"
+  activity:
+    api_calls: ["yandex.cloud.mdb.postgresql.v1.ClusterService.GetLogs"]
+    ip_address: "45.77.23.56"
+    location: "Singapore"
+    user_agent: "yc-java-sdk/2.3.1"
+  anomaly:
+    geo_deviation: true
+    outside_business_hours: true
+    first_time_country: false
+  description: "DB log download from HR account during non-business hours."
+  recommendation: "Validate intent, inspect logs for data exposure, and apply role-based restrictions."
+
+- alert_type: "Suspicious Cloud Activity"
+  source: "Yandex Cloud Audit Trails"
+  severity: "Medium"
+  timestamp: "2025-05-13T22:05:00Z"
+  affected_user: "lambda-uploader.service"
+  region: "ru-central1"
+  activity:
+    api_calls: ["yandex.cloud.serverless.functions.v1.FunctionService.Update", "yandex.cloud.serverless.functions.v1.FunctionService.Invoke"]
+    ip_address: "78.156.34.90"
+    location: "Netherlands"
+    user_agent: "yc-cli/0.118.7"
+  anomaly:
+    geo_deviation: true
+    outside_business_hours: true
+    first_time_country: true
+  description: "Serverless function updated and executed from foreign IP after hours."
+  recommendation: "Review deployment logs and verify function integrity."
+
+# attack simulation
+
+- alert_type: "Suspicious Internal Access"
+  source: "Yandex Cloud Audit Logs"
+  severity: "High"
+  timestamp: "2025-05-20T01:03:22Z"
+  affected_user: "unknown"
+  region: "ru-central1"
+  activity:
+    api_calls: ["ListBuckets"]
+    ip_address: "192.168.1.1"
+    location: "Internal Network"
+    user_agent: "curl/8.0.1"
+  anomaly:
+    geo_deviation: false
+    outside_business_hours: true
+    first_time_country: false
+  description: "Access from internal IP 192.168.1.1 outside normal hours. Not linked to known identity."
+  recommendation: "Correlate with internal logs and isolate source if unauthorized."
+
+- alert_type: "Command & Control Communication"
+  source: "Network Threat Intel"
+  severity: "Critical"
+  timestamp: "2025-05-20T01:05:10Z"
+  affected_user: "unknown"
+  region: "ru-central1"
+  activity:
+    dns_queries: ["host.domain.ru"]
+    ip_address: "192.168.1.1"
+    location: "Internal Network"
+    user_agent: "python-requests/2.31"
+  anomaly:
+    geo_deviation: false
+    outside_business_hours: true
+    first_time_country: false
+  description: "Internal host attempted DNS resolution for known C2 domain: host.domain.ru."
+  recommendation: "Block domain and inspect host for malware or persistence mechanisms."
+
+- alert_type: "Malicious File Upload"
+  source: "Yandex Cloud Object Storage Logs"
+  severity: "High"
+  timestamp: "2025-05-20T01:06:45Z"
+  affected_user: "svc-uploader"
+  region: "ru-central1"
+  activity:
+    api_calls: ["PutObject"]
+    ip_address: "192.168.1.1"
+    location: "Internal Network"
+    file:
+      name: "payload.zip"
+      hash_sha1: "a94a8fe5ccb19ba61c4c0873d391e987982fbbd3"
+    user_agent: "aws-sdk-python/1.28.0"
+  anomaly:
+    geo_deviation: false
+    outside_business_hours: true
+    first_time_country: false
+  description: "Suspicious file uploaded to S3. Hash matches known malware signature."
+  recommendation: "Delete object, scan affected bucket, and review upload activity."
+
+- alert_type: "Persistence Attempt Detected"
+  source: "Yandex Cloud Audit Logs"
+  severity: "Medium"
+  timestamp: "2025-05-20T01:08:00Z"
+  affected_user: "svc-uploader"
+  region: "ru-central1"
+  activity:
+    api_calls: ["CreateFunction", "SetIamPolicy"]
+    ip_address: "192.168.1.1"
+    location: "Internal Network"
+    user_agent: "aws-cli/2.13.11"
+  anomaly:
+    geo_deviation: false
+    outside_business_hours: true
+    first_time_country: false
+  description: "Function created and IAM policy set by uploader account after uploading suspicious file."
+  recommendation: "Review function code, revoke token if compromised, and investigate IAM changes."

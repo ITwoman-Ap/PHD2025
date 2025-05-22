@@ -1,0 +1,55 @@
+name: Deploy infrastructure
+
+on:
+  workflow_run:
+    workflows: ["Terraform Validate and Tests"]
+    types:
+      - completed
+    branches:
+      - master
+
+jobs:
+  deploy-infrastructure:
+    if: ${{ github.event.workflow_run.conclusion == 'success' }}
+    runs-on: ubuntu-latest
+
+    steps:
+    - name: Checkout repository
+      uses: actions/checkout@v3
+
+    - name: Generate IAM token
+      uses: ./.github/actions/get-iam-token
+      with:
+        authorized_key: ${{ secrets.AUTHORIZED_KEY }}
+
+    - name: Set up Terraform
+      uses: hashicorp/setup-terraform@v2
+      with:
+        terraform_version: 1.5.0
+
+    - name: Initialize Terraform
+      working-directory: ./terraform
+      run: |
+        terraform init \
+        -backend-config="bucket=${{ secrets.TF_VAR_backend_bucket }}" \
+        -backend-config="access_key=${{ secrets.TF_VAR_backend_access_key }}" \
+        -backend-config="secret_key=${{ secrets.TF_VAR_backend_secret_key }}" \
+        -backend-config="endpoint=https://storage.yandexcloud.net"
+
+    - name: Plan Terraform
+      working-directory: ./terraform
+      run: terraform plan
+      env:
+        TF_VAR_iam_token: ${{ env.TF_VAR_iam_token }}
+        TF_VAR_cloud_id: ${{ secrets.TF_VAR_cloud_id }}
+        TF_VAR_folder_name: ${{ secrets.TF_VAR_folder_name }}
+        TF_VAR_llm_api_token: ${{ secrets.TF_VAR_llm_api_token }}
+
+    - name: Apply Terraform
+      working-directory: ./terraform
+      run: terraform apply -auto-approve
+      env:
+        TF_VAR_iam_token: ${{ env.TF_VAR_iam_token }}
+        TF_VAR_cloud_id: ${{ secrets.TF_VAR_cloud_id }}
+        TF_VAR_folder_name: ${{ secrets.TF_VAR_folder_name }}
+        TF_VAR_llm_api_token: ${{ secrets.TF_VAR_llm_api_token }}

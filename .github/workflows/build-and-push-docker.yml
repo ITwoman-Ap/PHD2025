@@ -1,0 +1,41 @@
+name: Build and Push OpenAI YandexGPT adapter Docker Image
+
+on:
+  push:
+    paths:
+      - 'services/serverless-containers/openai-yandexgpt-adapter/**'
+
+jobs:
+  build-openai-yandexgpt-adapter:
+    runs-on: ubuntu-latest
+
+    steps:
+    - name: Checkout repository
+      uses: actions/checkout@v3
+
+    - name: Generate IAM token
+      uses: ./.github/actions/get-iam-token
+      with:
+        authorized_key: ${{ secrets.AUTHORIZED_KEY }}
+        cloud_id: ${{ secrets.TF_VAR_cloud_id}}
+        folder_name: ${{ secrets.TF_VAR_folder_name }}
+
+    # - name: Convert repository name to lowercase
+    #   run: |
+    #     TAG=$(echo "${{ github.event.repository.name }}" | awk '{print tolower($0)}')
+    #     echo "TAG=$TAG" >> $GITHUB_ENV
+
+    - name: Set up Docker Buildx
+      uses: docker/setup-buildx-action@v2
+
+    - name: Log in to Docker Hub
+      run: echo "${{ env.TF_VAR_iam_token }}" | docker login --username iam --password-stdin cr.yandex
+      shell: bash
+
+    - name: Build and push Docker image
+      uses: docker/build-push-action@v4
+      with:
+        context: services/serverless-containers/openai-yandexgpt-adapter
+        file: services/serverless-containers/openai-yandexgpt-adapter/YC-Dockerfile
+        push: true
+        tags: cr.yandex/${{ env.REGISTRY_ID }}/openai-yandexgpt-adapter:latest
